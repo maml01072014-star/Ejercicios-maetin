@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Six Pack – PRO</title>
+<style>
+body{
+  margin:0;
+  font-family: Arial, sans-serif;
+  background:#111;
+  color:#fff;
+  text-align:center;
+}
+h1{color:#00ff88;}
+button{
+  padding:12px 20px;
+  margin:10px;
+  border:none;
+  border-radius:12px;
+  background:#00ff88;
+  color:#000;
+  font-weight:bold;
+  font-size:16px;
+  cursor:pointer;
+}
+.card{
+  background:#222;
+  margin:10px auto;
+  padding:15px;
+  border-radius:12px;
+  width:90%;
+}
+.hidden{display:none;}
+#calendar{
+  display:grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap:5px;
+  margin:15px;
+}
+.day{
+  padding:10px;
+  background:#333;
+  border-radius:8px;
+  cursor:pointer;
+}
+.day.done{background:#00ff88; color:#000;}
+img{max-width:100%; border-radius:12px;}
+</style>
+</head>
+<body>
+
+<!-- MENÚ / CALENDARIO -->
+<div id="menu">
+  <h1>💪 Mi Six Pack</h1>
+  <div id="calendar"></div>
+  <button onclick="iniciarDia()">Iniciar tu día</button>
+</div>
+
+<!-- EJERCICIOS -->
+<div id="ejercicio" class="hidden">
+  <h2 id="nombreEjercicio"></h2>
+  <img id="imagenEjercicio" src="" alt="Ejercicio">
+  <div class="card" id="detallesEjercicio"></div>
+  <button onclick="siguienteEjercicio()">Siguiente ejercicio</button>
+</div>
+
+<script>
+// --- CALENDARIO ---
+let dias = localStorage.getItem("dias") ? JSON.parse(localStorage.getItem("dias")) : [];
+const calendar = document.getElementById("calendar");
+
+for(let i=1;i<=30;i++){
+  const day = document.createElement("div");
+  day.className="day";
+  if(dias.includes(i)) day.classList.add("done");
+  day.innerText=i;
+  calendar.appendChild(day);
+}
+
+// --- RUTINA DEL DÍA ---
+const rutina = [
+  {nombre:"Peso muerto", reps:"4×8", img:"https://i.imgur.com/0XvGkNl.gif"},
+  {nombre:"Crunch", reps:"4×20", img:"https://i.imgur.com/q0tYz3r.gif"},
+  {nombre:"Elevaciones de piernas", reps:"4×15", img:"https://i.imgur.com/ORy4P5a.gif"},
+  {nombre:"Plancha", reps:"40 seg", img:"https://i.imgur.com/2Dq5jR5.gif"}
+];
+
+let ejercicioIndex = 0;
+
+function iniciarDia(){
+  document.getElementById("menu").style.display="none";
+  document.getElementById("ejercicio").style.display="block";
+  ejercicioIndex = 0;
+  mostrarEjercicio();
+}
+
+function mostrarEjercicio(){
+  const e = rutina[ejercicioIndex];
+  document.getElementById("nombreEjercicio").innerText = e.nombre;
+  document.getElementById("detallesEjercicio").innerText = "Series y repeticiones: " + e.reps;
+  document.getElementById("imagenEjercicio").src = e.img;
+}
+
+function siguienteEjercicio(){
+  ejercicioIndex++;
+  if(ejercicioIndex >= rutina.length){
+    alert("🔥 ¡Día completado!");
+    marcarDia();
+    volverMenu();
+  } else {
+    mostrarEjercicio();
+  }
+}
+
+function marcarDia(){
+  const hoy = new Date().getDate();
+  if(!dias.includes(hoy)) dias.push(hoy);
+  localStorage.setItem("dias", JSON.stringify(dias));
+  calendar.childNodes[hoy-1].classList.add("done");
+}
+
+function volverMenu(){
+  document.getElementById("menu").style.display="block";
+  document.getElementById("ejercicio").style.display="none";
+}
+
+// --- NOTIFICACIÓN GRATIS ---
+function notificar(){
+  if("Notification" in window){
+    Notification.requestPermission().then(permission=>{
+      if(permission==="granted"){
+        new Notification("💪 Hora de entrenar!");
+      }
+    });
+  }
+}
+notificar();
+</script>
+
+</body>
+</html>
